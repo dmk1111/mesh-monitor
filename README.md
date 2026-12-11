@@ -185,6 +185,8 @@ Mesh Monitor makes no network requests and sends nothing anywhere. It reads Wi-F
 
 The website at [meshmonitor.regular.engineer](https://meshmonitor.regular.engineer) is the static page in `site/`. It is deployed to GitHub Pages by the **Website** workflow whenever something in `site/` changes on `main`, and Cloudflare serves it under the custom domain.
 
+Link previews use images rendered by `./build.sh site` from the same share card: `site/img/og.jpg` (1200×630) is the Open Graph and Twitter image for the website, and `docs/social-preview.png` (1280×640) is the repository's social preview, which GitHub only accepts as an upload under **Settings → General → Social preview**.
+
 ## License
 
 Mesh Monitor is released under the [MIT License](LICENSE).

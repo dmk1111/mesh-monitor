@@ -88,8 +88,10 @@ struct RenderPreview {
             let url = URL(fileURLWithPath: outDir).appendingPathComponent("panel-\(name).png")
             if snapshot(framedPanel(m).padding(24), appearance: appearance, to: url) { print(url.path) }
         }
-        let share = URL(fileURLWithPath: outDir).appendingPathComponent("share.png")
-        if snapshot(ShareCard(panel: framedPanel(m)), appearance: .darkAqua, to: share) { print(share.path) }
+        for (name, size) in [("share", CGSize(width: 1200, height: 630)), ("github-social", CGSize(width: 1280, height: 640))] {
+            let url = URL(fileURLWithPath: outDir).appendingPathComponent("\(name).png")
+            if snapshot(ShareCard(panel: framedPanel(m), size: size), appearance: .darkAqua, to: url) { print(url.path) }
+        }
         exit(failures == 0 ? 0 : 1)
     }
 
@@ -121,9 +123,10 @@ struct RenderPreview {
     }
 }
 
-// 1200×630 social share card.
+// Social share card: 1200×630 for Open Graph, 1280×640 for the GitHub repository preview.
 struct ShareCard<Panel: View>: View {
     let panel: Panel
+    let size: CGSize
 
     var body: some View {
         HStack(alignment: .center, spacing: 48) {
@@ -149,7 +152,7 @@ struct ShareCard<Panel: View>: View {
                 .frame(width: 400)
                 .shadow(color: .black.opacity(0.45), radius: 30, y: 16)
         }
-        .frame(width: 1200, height: 630)
+        .frame(width: size.width, height: size.height)
         .background(
             LinearGradient(colors: [Color(red: 0.07, green: 0.1, blue: 0.2), Color(red: 0.02, green: 0.2, blue: 0.45)],
                            startPoint: .topLeading, endPoint: .bottomTrailing))

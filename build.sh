@@ -95,6 +95,7 @@ case "$COMMAND" in
     done
     sips -z 630 1200 build/previews/share.png --out build/share-1200.png >/dev/null
     sips -s format jpeg -s formatOptions 88 build/share-1200.png --out site/img/og.jpg >/dev/null
+    sips -z 640 1280 build/previews/github-social.png --out docs/social-preview.png >/dev/null
     sips -z 192 192 build/icon/icon-1024.png --out build/icon-192.png >/dev/null
     cwebp -quiet -q 90 build/icon-192.png -o site/img/icon-192.webp
     sips -z 180 180 build/icon/icon-1024.png --out site/apple-touch-icon.png >/dev/null
