@@ -189,4 +189,4 @@ Link previews use images rendered by `./build.sh site` from the same share card:
 
 ## License
 
-Mesh Monitor is released under the [MIT License](LICENSE).
+Mesh Monitor is made by Dmytro Holysh at [regular.engineer](https://regular.engineer) and released under the [MIT License](LICENSE).
