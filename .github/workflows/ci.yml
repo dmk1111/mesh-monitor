@@ -1,0 +1,18 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Run grouping checks
+        run: ./build.sh check
+
+      - name: Build universal app
+        run: ARCHS="arm64 x86_64" ./build.sh build
