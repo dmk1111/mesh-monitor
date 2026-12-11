@@ -5,6 +5,7 @@
 #   check    Run the grouping checks and render panel previews into build/previews
 #   icon     Regenerate Resources/AppIcon.icns from Tools/MakeIcon.swift
 #   release  Build a universal app and zip it into build/MeshMonitor-<version>.zip
+#   site     Regenerate the website and README images from the checks' renders (needs cwebp)
 #
 # Environment:
 #   VERSION        Version string written into the app (default: from Info.plist)
@@ -82,6 +83,23 @@ case "$COMMAND" in
     mkdir -p Resources
     iconutil -c icns build/icon/AppIcon.iconset -o Resources/AppIcon.icns
     echo "Wrote Resources/AppIcon.icns"
+    ;;
+  site)
+    "$0" check >/dev/null
+    [[ -f build/icon/icon-1024.png ]] || "$0" icon >/dev/null
+    mkdir -p site/img docs
+    cp build/previews/panel-light.png build/previews/panel-dark.png docs/
+    sips -z 256 256 build/icon/icon-1024.png --out docs/icon.png >/dev/null
+    for scheme in light dark; do
+      cwebp -quiet -q 90 "build/previews/panel-${scheme}.png" -o "site/img/panel-${scheme}.webp"
+    done
+    sips -z 630 1200 build/previews/share.png --out build/share-1200.png >/dev/null
+    sips -s format jpeg -s formatOptions 88 build/share-1200.png --out site/img/og.jpg >/dev/null
+    sips -z 192 192 build/icon/icon-1024.png --out build/icon-192.png >/dev/null
+    cwebp -quiet -q 90 build/icon-192.png -o site/img/icon-192.webp
+    sips -z 180 180 build/icon/icon-1024.png --out site/apple-touch-icon.png >/dev/null
+    sips -z 32 32 build/icon/icon-1024.png --out site/favicon-32.png >/dev/null
+    echo "Updated site/img and docs images"
     ;;
   release)
     ARCHS="arm64 x86_64" build_app

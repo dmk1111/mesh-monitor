@@ -86,21 +86,25 @@ struct RenderPreview {
         NSApp.setActivationPolicy(.prohibited)
         for (name, appearance) in [("light", NSAppearance.Name.aqua), ("dark", NSAppearance.Name.darkAqua)] {
             let url = URL(fileURLWithPath: outDir).appendingPathComponent("panel-\(name).png")
-            if snapshot(PanelView(monitor: m), appearance: appearance, to: url) { print(url.path) }
+            if snapshot(framedPanel(m).padding(24), appearance: appearance, to: url) { print(url.path) }
         }
+        let share = URL(fileURLWithPath: outDir).appendingPathComponent("share.png")
+        if snapshot(ShareCard(panel: framedPanel(m)), appearance: .darkAqua, to: share) { print(share.path) }
         exit(failures == 0 ? 0 : 1)
     }
 
     // Draws through a real AppKit window so native buttons and toggles render.
     @MainActor
-    static func snapshot<V: View>(_ content: V, appearance: NSAppearance.Name, to url: URL) -> Bool {
-        let framed = content
+    static func framedPanel(_ m: Monitor) -> some View {
+        PanelView(monitor: m)
             .background(Color(nsColor: .windowBackgroundColor))
             .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
             .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous)
                 .strokeBorder(Color.primary.opacity(0.15), lineWidth: 0.5))
-            .padding(24)
-        let host = NSHostingView(rootView: framed)
+    }
+
+    static func snapshot<V: View>(_ content: V, appearance: NSAppearance.Name, to url: URL) -> Bool {
+        let host = NSHostingView(rootView: content)
         host.appearance = NSAppearance(named: appearance)
         host.setFrameSize(host.fittingSize)
         let window = NSWindow(contentRect: host.frame, styleMask: .borderless, backing: .buffered, defer: false)
@@ -114,5 +118,40 @@ struct RenderPreview {
         host.cacheDisplay(in: host.bounds, to: rep)
         guard let png = rep.representation(using: .png, properties: [:]) else { return false }
         return (try? png.write(to: url)) != nil
+    }
+}
+
+// 1200×630 social share card.
+struct ShareCard<Panel: View>: View {
+    let panel: Panel
+
+    var body: some View {
+        HStack(alignment: .center, spacing: 48) {
+            VStack(alignment: .leading, spacing: 20) {
+                if let icon = NSImage(contentsOfFile: "Resources/AppIcon.icns") {
+                    Image(nsImage: icon).resizable().frame(width: 132, height: 132).padding(.leading, -14)
+                }
+                Text("Mesh Monitor")
+                    .font(.system(size: 70, weight: .bold))
+                    .foregroundStyle(.white)
+                Text("See which mesh Wi-Fi unit your Mac is connected to and how strong each one is.")
+                    .font(.system(size: 30, weight: .regular))
+                    .foregroundStyle(.white.opacity(0.78))
+                    .fixedSize(horizontal: false, vertical: true)
+                Text("Free and open source for macOS")
+                    .font(.system(size: 24, weight: .semibold))
+                    .foregroundStyle(Color(red: 0.45, green: 0.7, blue: 1.0))
+            }
+            .frame(width: 560, alignment: .leading)
+            panel
+                .frame(width: 340)
+                .scaleEffect(1.18)
+                .frame(width: 400)
+                .shadow(color: .black.opacity(0.45), radius: 30, y: 16)
+        }
+        .frame(width: 1200, height: 630)
+        .background(
+            LinearGradient(colors: [Color(red: 0.07, green: 0.1, blue: 0.2), Color(red: 0.02, green: 0.2, blue: 0.45)],
+                           startPoint: .topLeading, endPoint: .bottomTrailing))
     }
 }

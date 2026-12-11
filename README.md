@@ -9,6 +9,12 @@
 </p>
 
 <p align="center">
+  <a href="https://meshmonitor.regular.engineer"><strong>meshmonitor.regular.engineer</strong></a>
+  ·
+  <a href="https://github.com/dmk1111/mesh-monitor/releases/latest">Download</a>
+</p>
+
+<p align="center">
   <img src="docs/panel-light.png" width="380" alt="Mesh Monitor panel in light mode">
   <img src="docs/panel-dark.png" width="380" alt="Mesh Monitor panel in dark mode">
 </p>
@@ -86,6 +92,7 @@ cd mesh-monitor
 | `./build.sh check` | Runs the grouping checks and renders the panel screenshots into `build/previews` |
 | `./build.sh release` | Builds a universal (Apple silicon and Intel) app and zips it into `build/` |
 | `./build.sh icon` | Regenerates `Resources/AppIcon.icns` from `Tools/MakeIcon.swift` |
+| `./build.sh site` | Regenerates the screenshots, share image and icons for the README and the website |
 
 `VERSION` sets the version written into the app, and `SIGN_IDENTITY` chooses the signing certificate (see below).
 
@@ -161,15 +168,23 @@ The workflow runs the checks, builds a universal app with that version number, s
 If units are grouped wrongly on your system, turn on diagnostics, open the panel and click **Scan Now**:
 
 ```sh
-defaults write io.github.dmk1111.meshmonitor diagnostics -bool true
+defaults write engineer.regular.meshmonitor diagnostics -bool true
 ```
 
 Mesh Monitor then writes the raw scan to `~/Library/Application Support/MeshMonitor/scan-dump.json`. The file contains the names and hardware addresses of nearby networks, so look through it before sharing it. Turn diagnostics off again with:
 
 ```sh
-defaults delete io.github.dmk1111.meshmonitor diagnostics
+defaults delete engineer.regular.meshmonitor diagnostics
 ```
 
 ## Privacy
 
 Mesh Monitor makes no network requests and sends nothing anywhere. It reads Wi-Fi scan results from macOS and runs the built-in `route` and `arp` commands to find your router's hardware address. Unit names and the hardware addresses it has seen are stored in the app's preferences on your Mac. The Location permission is only needed to read Wi-Fi details, and the app never asks macOS for your actual location.
+
+## Website
+
+The website at [meshmonitor.regular.engineer](https://meshmonitor.regular.engineer) is the static page in `site/`. It is deployed to GitHub Pages by the **Website** workflow whenever something in `site/` changes on `main`, and Cloudflare serves it under the custom domain.
+
+## License
+
+Mesh Monitor is released under the [MIT License](LICENSE).
